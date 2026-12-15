@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\ForumPost;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,7 +30,10 @@ class ProductController extends Controller
      */
     public function create()
     {
-        return view('dashboard.umkm.products.create');
+        return view('dashboard.umkm.products.edit', [
+            'product' => new Product,
+            'categories' => ProductCategory::orderBy('nama_kategori')->get(),
+        ]);
     }
 
     /**
@@ -97,6 +101,7 @@ class ProductController extends Controller
     {
         $request->validate([
             'nama_produk' => 'required|string|max:255',
+            'product_category_id' => 'nullable|integer|exists:product_categories,id',
             'deskripsi' => 'required|string',
             'harga' => 'required|numeric|min:1',
             'stok' => 'required|integer|min:0',
@@ -108,6 +113,7 @@ class ProductController extends Controller
 
         $data = $request->only([
             'nama_produk',
+            'product_category_id',
             'deskripsi',
             'stok',
             'harga',
@@ -170,7 +176,10 @@ class ProductController extends Controller
     {
         abort_if($product->user_id !== Auth::id(), 403);
 
-        return view('dashboard.umkm.products.edit', compact('product'));
+        return view('dashboard.umkm.products.edit', [
+            'product' => $product,
+            'categories' => ProductCategory::orderBy('nama_kategori')->get(),
+        ]);
     }
 
     /**
@@ -182,6 +191,7 @@ class ProductController extends Controller
 
         $request->validate([
             'nama_produk' => 'required|string|max:255',
+            'product_category_id' => 'nullable|integer|exists:product_categories,id',
             'deskripsi' => 'required|string',
             'harga' => 'required|numeric|min:1',
             'stok' => 'required|integer|min:0',
@@ -194,6 +204,7 @@ class ProductController extends Controller
 
         $data = $request->only([
             'nama_produk',
+            'product_category_id',
             'deskripsi',
             'harga',
             'stok',

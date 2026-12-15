@@ -28,30 +28,16 @@ class SearchController extends Controller
         // ======================
         // SEARCH PRODUK
         // ======================
-        $products = Product::where(function ($query) use ($q) {
-            $query->where('nama_produk', 'like', "%{$q}%")
-                ->orWhere('deskripsi', 'like', "%{$q}%")
-                ->orWhereHas('user.umkmProfile', function ($profileQuery) use ($q) {
-                    $profileQuery->where('alamat_usaha', 'like', "%{$q}%");
-                });
-        })
-        ->with(['user.umkmProfile'])
-        ->get();
-
-        // ======================
-        // CEK MASA BERLAKU PROMO
-        // ======================
-        $today = now()->toDateString();
-
-        foreach ($products as $product) {
-            $promoAktif = $product->is_promo
-                && $product->promo_start_date
-                && $product->promo_end_date
-                && $product->promo_start_date->toDateString() <= $today
-                && $product->promo_end_date->toDateString() >= $today;
-
-            $product->setAttribute('promo_is_active', $promoAktif);
-        }
+        $products = Product::when($request->user()->role === 'mahasiswa', fn ($query) => $query->active())
+            ->where(function ($query) use ($q) {
+                $query->where('nama_produk', 'like', "%{$q}%")
+                    ->orWhere('deskripsi', 'like', "%{$q}%")
+                    ->orWhereHas('user.umkmProfile', function ($profileQuery) use ($q) {
+                        $profileQuery->where('alamat_usaha', 'like', "%{$q}%");
+                    });
+            })
+            ->with(['user.umkmProfile', 'category'])
+            ->get();
 
         // ======================
         // SEARCH POST FORUM

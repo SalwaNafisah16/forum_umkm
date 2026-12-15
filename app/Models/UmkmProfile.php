@@ -14,6 +14,8 @@ class UmkmProfile extends Model
         'nama_usaha',
         'jenis_usaha',
         'alamat_usaha',
+        'latitude',
+        'longitude',
         'no_hp_usaha',
         'deskripsi',
         'status_usaha'

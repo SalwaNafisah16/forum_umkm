@@ -1,10 +1,10 @@
 
 @extends('layouts.umkm')
 
-@section('title', 'Edit Produk')
+@section('title', $product->exists ? 'Edit Produk' : 'Tambah Produk')
 
-@section('page-title', 'Edit Produk')
-@section('page-desc', 'Perbarui informasi produk UMKM')
+@section('page-title', $product->exists ? 'Edit Produk' : 'Tambah Produk')
+@section('page-desc', $product->exists ? 'Perbarui informasi produk UMKM' : 'Tambahkan produk UMKM')
 
 @section('content')
 
@@ -14,12 +14,14 @@
 </a>
 
 <form method="POST"
-      action="{{ route('umkm.products.update', $product->id) }}"
+      action="{{ $product->exists ? route('umkm.products.update', $product) : route('umkm.products.store') }}"
       enctype="multipart/form-data"
       class="bg-white border rounded-xl p-6 max-w-xl">
 
     @csrf
-    @method('PUT')
+    @if($product->exists)
+        @method('PUT')
+    @endif
 
     {{-- NAMA PRODUK --}}
     <div class="mb-4">
@@ -31,6 +33,21 @@
                required>
 
         @error('nama_produk')
+            <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+        @enderror
+    </div>
+
+    <div class="mb-4">
+        <label for="product_category_id" class="block text-sm font-medium mb-1">Kategori Produk</label>
+        <select id="product_category_id" name="product_category_id" class="w-full rounded-lg border-gray-300">
+            <option value="">Belum dikategorikan</option>
+            @foreach($categories as $category)
+                <option value="{{ $category->id }}" @selected(old('product_category_id', $product->product_category_id) == $category->id)>
+                    {{ $category->nama_kategori }}
+                </option>
+            @endforeach
+        </select>
+        @error('product_category_id')
             <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
         @enderror
     </div>
@@ -220,6 +237,7 @@
         </div>
     </div>
 
+    @if($product->exists)
     {{-- STATUS PRODUK --}}
     <div class="mb-6">
         <label class="block text-sm font-medium mb-1">Status Produk</label>
@@ -237,10 +255,12 @@
         </select>
     </div>
 
+    @endif
+
     {{-- TOMBOL SIMPAN --}}
     <button type="submit"
             class="bg-primary text-white px-6 py-2 rounded-lg font-semibold hover:opacity-90">
-        Simpan Perubahan
+        {{ $product->exists ? 'Simpan Perubahan' : 'Simpan Produk' }}
     </button>
 
 </form>

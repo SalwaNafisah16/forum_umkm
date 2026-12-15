@@ -57,6 +57,8 @@
             {{ $product->nama_produk }}
         </h3>
 
+        <p class="text-xs text-gray-500">{{ $product->category?->nama_kategori ?? 'Belum dikategorikan' }}</p>
+
         <p class="text-xs text-gray-500">
             UMKM: {{ $product->user->name }}
         </p>

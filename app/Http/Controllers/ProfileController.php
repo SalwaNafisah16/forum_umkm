@@ -60,6 +60,11 @@ class ProfileController extends Controller
 
         // ===== UPDATE PROFIL UMKM =====
         if ($user->role === 'umkm') {
+            $coordinates = $request->validate([
+                'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
+                'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
+            ]);
+
             UmkmProfile::updateOrCreate(
                 ['user_id' => $user->id],
                 [
@@ -69,7 +74,7 @@ class ProfileController extends Controller
                     'no_hp_usaha'  => $request->no_hp_usaha,
                     'deskripsi'    => $request->deskripsi,
                     'status_usaha' => 'aktif'
-                ]
+                ] + $coordinates
             );
         }
 

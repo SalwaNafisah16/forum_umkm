@@ -6,6 +6,15 @@
 @section('content')
 
 @php
+    $profile = $product->user?->umkmProfile;
+    $address = $profile?->alamat_usaha ?: $profile?->alamat;
+    $contact = trim($profile?->no_hp_usaha ?? '');
+    $latitude = $profile?->latitude;
+    $longitude = $profile?->longitude;
+    $mapUrl = is_numeric($latitude) && abs((float) $latitude) <= 90
+        && is_numeric($longitude) && abs((float) $longitude) <= 180
+        ? 'https://www.google.com/maps?q='.rawurlencode($latitude.','.$longitude)
+        : null;
     $promoStatus = null;
     $promoMulai = null;
     $promoBerakhir = null;
@@ -84,7 +93,7 @@
                 <span class="material-symbols-outlined text-[18px]">
                     location_on
                 </span>
-                {{ $product->user->umkmProfile->alamat_usaha ?? 'Alamat belum diisi' }}
+                {{ $address ?: 'Alamat belum diisi' }}
             </p>
         </div>
 
@@ -271,11 +280,37 @@
             </p>
 
             <p>
-                <span class="text-gray-500">No. HP:</span>
-                {{ $product->user->umkmProfile->no_hp_usaha ?? '-' }}
+                <span class="text-gray-500">Kategori Produk:</span>
+                {{ $product->category?->nama_kategori ?? 'Belum dikategorikan' }}
             </p>
 
+            @if(filled($profile?->deskripsi))
+                <p>{{ $profile->deskripsi }}</p>
+            @endif
+
+            <div class="flex flex-wrap gap-3 pt-2">
+                <a class="text-primary underline" href="#lokasi-umkm">Lihat Lokasi UMKM</a>
+                <a class="text-primary underline" href="#kontak-umkm">Lihat Kontak UMKM</a>
+            </div>
         </div>
+
+        <section id="lokasi-umkm" class="bg-gray-50 rounded-lg p-4 text-sm space-y-2 scroll-mt-24">
+            <h4 class="font-semibold">Lokasi UMKM</h4>
+            <p>{{ $address ?: ($mapUrl ? 'Alamat tertulis belum tersedia.' : 'Informasi lokasi UMKM belum tersedia.') }}</p>
+            @if($mapUrl)
+                <iframe src="{{ $mapUrl.'&output=embed' }}" title="Peta lokasi UMKM"
+                        class="w-full h-64 rounded-lg border" loading="lazy"></iframe>
+                <p class="text-gray-600">
+                    Jika peta gagal dimuat, <a href="{{ $mapUrl }}" class="text-primary underline"
+                        target="_blank" rel="noopener noreferrer">buka lokasi di Google Maps</a>.
+                </p>
+            @endif
+        </section>
+
+        <section id="kontak-umkm" class="bg-gray-50 rounded-lg p-4 text-sm space-y-2 scroll-mt-24">
+            <h4 class="font-semibold">Kontak UMKM</h4>
+            <p>{{ $contact !== '' ? 'No. HP / WhatsApp: '.$contact : 'Informasi kontak UMKM belum tersedia.' }}</p>
+        </section>
 
         {{-- TOMBOL KEMBALI --}}
         <div class="flex gap-4 pt-4 border-t">

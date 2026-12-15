@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MahasiswaProductController;
 use App\Http\Controllers\ForumPostController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\LikeController;
@@ -49,14 +50,10 @@ Route::middleware('auth')->get('/dashboard', function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'role:mahasiswa'])->group(function () {
-    // KATALOG PRODUK UMKM
-Route::get('/mahasiswa/produk', function () {
-    $products = \App\Models\Product::where('status', 'aktif')
-        ->latest()
-        ->paginate(9);
-
-    return view('dashboard.mahasiswa.produk', compact('products'));
-})->name('mahasiswa.produk');
+    Route::get('/mahasiswa/produk', [MahasiswaProductController::class, 'index'])->name('mahasiswa.produk');
+    Route::get('/mahasiswa/produk-promo', [MahasiswaProductController::class, 'promo'])->name('mahasiswa.products.promo');
+    Route::get('/produk/{product}', [MahasiswaProductController::class, 'show'])
+        ->whereNumber('product')->name('mahasiswa.produk.show');
 
     // DASHBOARD
     Route::get('/dashboard/mahasiswa',
@@ -74,30 +71,6 @@ Route::get('/mahasiswa/produk', function () {
     )->name('mahasiswa.saved');
 
  
-// KATALOG SEMUA PRODUK PROMO
-Route::get('/mahasiswa/produk-promo', function () {
-
-    $today = now()->toDateString();
-
-    $products = \App\Models\Product::with('user')
-        ->where('is_promo', true)
-        ->where('status', 'aktif')
-        ->whereNotNull('promo_start_date')
-        ->whereNotNull('promo_end_date')
-        ->whereDate('promo_start_date', '<=', $today)
-        ->whereDate('promo_end_date', '>=', $today)
-        ->latest()
-        ->paginate(9);
-
-    return view('dashboard.mahasiswa.produk-promo', compact('products'));
-
-})->name('mahasiswa.products.promo');
-
-
-  Route::get('/produk/{product}', function (\App\Models\Product $product) {
-            return view('dashboard.mahasiswa.detail', compact('product'));
-        })->name('mahasiswa.produk.show');
-        
         Route::get('/mahasiswa/profile', fn() =>
         view('dashboard.mahasiswa.profile')
         )->name('mahasiswa.profile');

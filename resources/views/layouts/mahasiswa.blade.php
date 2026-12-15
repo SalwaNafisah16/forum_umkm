@@ -47,6 +47,13 @@
 {{-- ================= HEADER ================= --}}
 @include('partials.mahasiswa.header')
 
+@if(auth()->user()?->role === 'mahasiswa')
+<nav aria-label="Eksplorasi produk" class="lg:hidden flex flex-wrap gap-4 px-4 py-3 bg-white border-b text-sm font-semibold text-primary">
+    <a href="{{ route('mahasiswa.produk') }}">Katalog Produk</a>
+    <a href="{{ route('mahasiswa.products.promo') }}">Produk Promo</a>
+</nav>
+@endif
+
 {{-- ================= PAGE TITLE ================= --}}
 @if(View::hasSection('page-title'))
 <section class="max-w-[1440px] mx-auto px-4 md:px-6 mt-6">

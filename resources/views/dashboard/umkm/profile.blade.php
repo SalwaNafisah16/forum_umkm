@@ -118,6 +118,22 @@
                       class="w-full rounded-lg border-gray-300 mt-1">{{ old('deskripsi', $profile->deskripsi ?? '') }}</textarea>
         </div>
 
+        <fieldset class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <legend class="text-sm font-semibold">Koordinat lokasi usaha (opsional)</legend>
+            <div>
+                <label for="latitude" class="block text-sm">Latitude</label>
+                <input id="latitude" name="latitude" type="number" step="any" min="-90" max="90"
+                       value="{{ old('latitude', $profile->latitude ?? '') }}" class="w-full rounded-lg border-gray-300">
+                @error('latitude') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <label for="longitude" class="block text-sm">Longitude</label>
+                <input id="longitude" name="longitude" type="number" step="any" min="-180" max="180"
+                       value="{{ old('longitude', $profile->longitude ?? '') }}" class="w-full rounded-lg border-gray-300">
+                @error('longitude') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+        </fieldset>
+
         <div class="pt-4">
             <button type="submit"
                     class="bg-primary text-white px-6 py-2 rounded-lg font-semibold hover:bg-primary/90">
